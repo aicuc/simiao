@@ -1,0 +1,16 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+raw_assets/
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local Environment Secrets
+.env
+.env.*
+!.env.example

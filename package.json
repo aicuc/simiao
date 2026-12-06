@@ -1,0 +1,47 @@
+{
+  "name": "cloud-zen-temple",
+  "private": false,
+  "version": "1.1.0",
+  "description": "Cloud Zen Temple (云禅古寺) — Interactive 3D Zen Wishing Sanctuary & Spiritual Audio-Visual Temple built with React 19, Three.js (WebGL) & Web Audio API.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aicuc/simiao.git"
+  },
+  "homepage": "https://aicuc.github.io/simiao/",
+  "keywords": [
+    "threejs",
+    "webgl",
+    "react",
+    "typescript",
+    "web-audio",
+    "zen",
+    "temple",
+    "meditation",
+    "3d-sanctuary",
+    "wooden-fish",
+    "interactive-art"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.14",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.2"
+  }
+}
