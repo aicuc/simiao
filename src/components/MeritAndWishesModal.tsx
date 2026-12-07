@@ -7,6 +7,7 @@ import type { DrawnFortuneRecord, WishPlaque } from '../state/templeStore';
 interface MeritAndWishesModalProps {
   openTab: 'wishes' | 'fortunes' | 'ai' | null;
   meritCount: number;
+  lanternCount?: number;
   wishes: WishPlaque[];
   fortunes: DrawnFortuneRecord[];
   aiSettings: AISettings;
@@ -18,6 +19,7 @@ interface MeritAndWishesModalProps {
 export const MeritAndWishesModal: React.FC<MeritAndWishesModalProps> = ({
   openTab,
   meritCount,
+  lanternCount = 0,
   wishes,
   fortunes,
   aiSettings,
@@ -114,14 +116,17 @@ export const MeritAndWishesModal: React.FC<MeritAndWishesModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           {openTab === 'wishes' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-2xl border border-[#d4a548]/25 bg-black/30 px-4 py-3 text-sm">
-                <span className="text-[#dfd0b4]">累计积攒善缘功德</span>
-                <span className="zen-gold-text text-xl font-bold">{meritCount} 功德</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#d4a548]/25 bg-black/30 px-4 py-2.5 text-xs">
+                <span className="text-[#dfd0b4]">善缘记录</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-[#f3cf7a]">心灯 <strong>{lanternCount}</strong> 盏</span>
+                  <span className="zen-gold-text text-base font-bold">{meritCount} 功德</span>
+                </div>
               </div>
 
               {wishes.length === 0 ? (
-                <div className="py-12 text-center text-sm text-[#cbb894]/70">
-                  暂未悬挂红木祈福牌。前往任意殿堂燃香三拜许愿，即可留存心愿牌与神赐锦匣。
+                <div className="py-10 text-center text-xs text-[#cbb894]/70">
+                  尚无祈福牌 · 燃香许愿即刻镌刻
                 </div>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -192,8 +197,8 @@ export const MeritAndWishesModal: React.FC<MeritAndWishesModalProps> = ({
           {openTab === 'fortunes' && (
             <div className="space-y-3">
               {fortunes.length === 0 ? (
-                <div className="py-12 text-center text-sm text-[#cbb894]/70">
-                  暂未抽签。走入殿内点击供桌上的「竹签筒」即可求签。
+                <div className="py-10 text-center text-xs text-[#cbb894]/70">
+                  尚无灵签 · 按住底部签筒即可求签
                 </div>
               ) : (
                 fortunes.map((rec) => (
@@ -224,9 +229,8 @@ export const MeritAndWishesModal: React.FC<MeritAndWishesModalProps> = ({
 
           {openTab === 'ai' && (
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="rounded-2xl border border-[#d4a548]/25 bg-amber-950/20 p-4 text-xs leading-relaxed text-[#dfd0b4]">
-                本寺默认开启<strong>免费云端 AI 实时灵境（免填 Key 开箱即用）</strong>，根据你的心愿实时定制名人未来礼包与神佛法音；
-                你也可填入专属 DeepSeek / OpenAI / Gemini API Key 获得更高速稳定的私有模型体验，或切换离线禅意典藏引擎。
+              <div className="rounded-xl border border-[#d4a548]/25 bg-amber-950/20 px-3.5 py-2.5 text-xs text-[#dfd0b4]">
+                免 Key 云端灵境已就绪 · 支持自定义 API 或本地离线引擎
               </div>
 
               <div>

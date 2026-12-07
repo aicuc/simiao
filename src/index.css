@@ -72,3 +72,114 @@
 .animate-pulse-glow {
   animation: pulseGlow 3s ease-in-out infinite;
 }
+
+@keyframes floatParticleUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.82);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -68px) scale(0.94);
+  }
+}
+
+@keyframes floatLanternEmber {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.65);
+  }
+  15% {
+    opacity: 0.96;
+    transform: translate(calc(-50% + var(--drift-x, 10px) * 0.25), -24px) scale(1);
+  }
+  75% {
+    opacity: 0.78;
+    transform: translate(calc(-50% + var(--drift-x, 10px) * 0.8), -150px) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, 10px)), -220px) scale(0.72);
+  }
+}
+
+@keyframes zenRippleExpand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.78);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes bambooShake {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  20% {
+    transform: rotate(-10deg) translateY(-2px);
+  }
+  40% {
+    transform: rotate(9deg) translateY(1px);
+  }
+  60% {
+    transform: rotate(-8deg) translateY(-2px);
+  }
+  80% {
+    transform: rotate(10deg) translateY(0px);
+  }
+}
+
+@keyframes fortuneStickEject {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.8);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -22px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.95);
+  }
+}
+
+@keyframes mandalaSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-particle-up {
+  animation: floatParticleUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-lantern-ember {
+  animation: floatLanternEmber 3.1s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+}
+
+.animate-zen-ripple {
+  animation: zenRippleExpand 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-bamboo-shake {
+  animation: bambooShake 0.18s linear infinite;
+}
+
+.animate-stick-eject {
+  animation: fortuneStickEject 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-mandala-spin {
+  animation: mandalaSpin 9s linear infinite;
+}

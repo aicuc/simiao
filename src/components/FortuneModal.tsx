@@ -42,52 +42,58 @@ export const FortuneModal: React.FC<FortuneModalProps> = ({
         </button>
 
         <div className="flex flex-col items-center text-center">
-          <div className="text-xs tracking-[0.25em] text-[#cbb894]/80">{hall.name} · {hall.deityName}</div>
-          <div className="mt-2 flex items-center gap-2.5">
-            <span className="text-sm font-medium text-[#e9c87a]">{slip.numberLabel}</span>
-            <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${badgeTone}`}>
+          <div className="rounded-full border border-[#d4a548]/30 bg-[#d4a548]/10 px-3 py-0.5 text-[11px] tracking-[0.18em] text-[#e9c87a]">
+            {hall.name} · {Number(hall.baseFreq.toFixed(1))}Hz
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <span className="text-xs font-medium text-[#cbb894]">{slip.numberLabel}</span>
+            <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeTone}`}>
               {slip.grade}
             </span>
           </div>
-          <h3 className="zen-gold-text mt-2 text-2xl font-bold tracking-widest">《{slip.title}》</h3>
+          <h3 className="zen-gold-text mt-1.5 text-2xl font-bold tracking-widest">《{slip.title}》</h3>
         </div>
 
         {/* Poem Scroll */}
-        <div className="my-5 rounded-2xl border border-[#d4a548]/30 bg-gradient-to-b from-[#2b1a10]/85 to-[#160e09]/95 px-5 py-5 text-center shadow-inner">
-          <div className="space-y-2 text-lg font-medium tracking-[0.22em] text-[#fce8be]">
+        <div className="my-4 rounded-2xl border border-[#d4a548]/30 bg-gradient-to-b from-[#2b1a10]/85 to-[#160e09]/95 px-5 py-4 text-center shadow-inner">
+          <div className="space-y-1.5 text-lg font-medium tracking-[0.22em] text-[#fce8be]">
             {slip.poem.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
           </div>
         </div>
 
-        {/* Interpretation */}
-        <div className="space-y-3 text-sm leading-relaxed text-[#e8dac0]">
-          <div className="rounded-xl bg-black/30 p-3">
-            <span className="font-semibold text-[#e5b95c]">【签意】</span>
-            {slip.meaning}
+        {/* Crisp Interpretation Chips */}
+        <div className="space-y-2 text-xs leading-relaxed text-[#e8dac0]">
+          <div className="flex items-start gap-2 rounded-xl bg-black/30 px-3 py-2.5">
+            <span className="shrink-0 rounded bg-[#d4a548]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f3cf7a]">
+              签意
+            </span>
+            <span>{slip.meaning}</span>
           </div>
-          <div className="rounded-xl bg-black/30 p-3">
-            <span className="font-semibold text-[#e5b95c]">【点拨】</span>
-            {slip.advice}
+          <div className="flex items-start gap-2 rounded-xl bg-black/30 px-3 py-2.5">
+            <span className="shrink-0 rounded bg-[#d4a548]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f3cf7a]">
+              点拨
+            </span>
+            <span>{slip.advice}</span>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="mt-5 flex items-center gap-2.5">
+        <div className="mt-4 flex items-center gap-2">
           <button
             onClick={onRedraw}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d4a548]/30 bg-white/5 px-4 py-2.5 text-sm text-[#e8d9ba] transition hover:bg-white/10"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d4a548]/30 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-[#e8d9ba] transition hover:bg-white/10"
           >
-            <RefreshCw className="h-4 w-4" />
-            再求一签
+            <RefreshCw className="h-3.5 w-3.5" />
+            再摇一签
           </button>
           <button
             onClick={() => onAskDeityExplain(slip)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-4 py-2.5 text-sm font-semibold text-[#1a1007] shadow-lg transition hover:brightness-110"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-4 py-2.5 text-xs font-bold text-[#1a1007] shadow-lg transition hover:brightness-110"
           >
-            <Sparkles className="h-4 w-4" />
-            请{hall.deityName} AI 细解此签
+            <Sparkles className="h-3.5 w-3.5" />
+            AI 解签
           </button>
         </div>
       </div>

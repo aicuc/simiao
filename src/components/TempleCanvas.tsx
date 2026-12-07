@@ -5,6 +5,7 @@ import { buildTempleWorld, type InteractMeta, type TempleWorld, type TimePhase }
 import { FloatingMotesSystem } from '../engine/smokeSystem';
 import { PilgrimAvatar, PilgrimCrowdManager } from '../engine/pilgrimSystem';
 import { DivineMiracleSystem } from '../engine/divineMiracleSystem';
+import { SkyLanternSystem } from '../engine/skyLanternSystem';
 import { templeAudio } from '../audio/TempleAudioEngine';
 
 export type CameraViewMode = 'first' | 'third';
@@ -23,6 +24,7 @@ export interface TempleCanvasHandle {
   triggerWoodfishVisual: (hallId: HallId) => void;
   triggerBowlVisual: (hallId: HallId) => void;
   triggerFortuneVisual: (hallId: HallId) => void;
+  spawnSkyLantern: (count?: number) => void;
 }
 
 interface TempleCanvasProps {
@@ -177,6 +179,7 @@ export const TempleCanvas = forwardRef<TempleCanvasHandle, TempleCanvasProps>(
     const containerRef = useRef<HTMLDivElement | null>(null);
     const worldRef = useRef<TempleWorld | null>(null);
     const miracleRef = useRef<DivineMiracleSystem | null>(null);
+    const skyLanternRef = useRef<SkyLanternSystem | null>(null);
     const timePhaseRef = useRef<TimePhase>(timePhase);
     timePhaseRef.current = timePhase;
     const viewModeRef = useRef<CameraViewMode>(viewMode);
@@ -427,6 +430,10 @@ export const TempleCanvas = forwardRef<TempleCanvasHandle, TempleCanvasProps>(
           h.fortuneAnimTime = 1.15;
         }
       },
+      spawnSkyLantern: (count = 1) => {
+        const nav = navRef.current;
+        skyLanternRef.current?.spawnLanterns(nav.pos, nav.yaw, count);
+      },
     }));
 
     // Sync time-of-day sky & lighting phase into 3D scene
@@ -511,6 +518,10 @@ export const TempleCanvas = forwardRef<TempleCanvasHandle, TempleCanvasProps>(
       const miracleSystem = new DivineMiracleSystem();
       miracleRef.current = miracleSystem;
       scene.add(miracleSystem.root);
+
+      const skyLanterns = new SkyLanternSystem(24, 6);
+      skyLanternRef.current = skyLanterns;
+      scene.add(skyLanterns.root);
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
@@ -835,6 +846,7 @@ export const TempleCanvas = forwardRef<TempleCanvasHandle, TempleCanvasProps>(
         // 5. Update 3D Temple animations, visitors & smoke
         templeWorld.update(dt, elapsed, nav.pos, crowdManager.getVisitorPositions());
         miracleSystem.update(dt, elapsed);
+        skyLanterns.update(dt, elapsed);
         motes.update(elapsed);
 
         renderer.render(scene, camera);
@@ -857,6 +869,8 @@ export const TempleCanvas = forwardRef<TempleCanvasHandle, TempleCanvasProps>(
         selfAvatar.dispose();
         miracleSystem.dispose();
         miracleRef.current = null;
+        skyLanterns.dispose();
+        skyLanternRef.current = null;
         scene.traverse((obj) => {
           const mesh = obj as THREE.Mesh;
           if (mesh.geometry) mesh.geometry.dispose();

@@ -25,6 +25,7 @@ export interface DrawnFortuneRecord {
 
 export interface TemplePersistentState {
   meritCount: number;
+  lanternCount: number;
   /** Timestamp (ms) until which incense burns in each hall */
   incenseActiveUntil: Partial<Record<HallId, number>>;
   wishes: WishPlaque[];
@@ -36,6 +37,7 @@ const STORAGE_KEY = 'ai_cloud_zen_temple_v1';
 
 const DEFAULT_STATE: TemplePersistentState = {
   meritCount: 0,
+  lanternCount: 0,
   incenseActiveUntil: {},
   wishes: [],
   fortunes: [],
@@ -61,6 +63,7 @@ function loadState(): TemplePersistentState {
     const parsed = JSON.parse(raw) as Partial<TemplePersistentState>;
     return {
       meritCount: typeof parsed.meritCount === 'number' ? parsed.meritCount : 0,
+      lanternCount: typeof parsed.lanternCount === 'number' ? parsed.lanternCount : 0,
       incenseActiveUntil: parsed.incenseActiveUntil ?? {},
       wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
       fortunes: Array.isArray(parsed.fortunes) ? parsed.fortunes : [],
@@ -93,6 +96,14 @@ export function useTempleStore() {
     setState((prev) => ({
       ...prev,
       meritCount: prev.meritCount + delta,
+    }));
+  }, []);
+
+  const lightLantern = useCallback((count = 1) => {
+    setState((prev) => ({
+      ...prev,
+      lanternCount: prev.lanternCount + count,
+      meritCount: prev.meritCount + count * 2,
     }));
   }, []);
 
@@ -235,6 +246,7 @@ export function useTempleStore() {
     state,
     chatByHall,
     addMerit,
+    lightLantern,
     lightIncense,
     isIncenseLit,
     recordFortune,

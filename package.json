@@ -1,7 +1,7 @@
 {
   "name": "cloud-zen-temple",
   "private": false,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Cloud Zen Temple (云禅古寺) — Interactive 3D Zen Wishing Sanctuary & Spiritual Audio-Visual Temple built with React 19, Three.js (WebGL) & Web Audio API.",
   "type": "module",
   "license": "MIT",

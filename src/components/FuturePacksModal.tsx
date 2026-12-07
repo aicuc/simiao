@@ -40,12 +40,6 @@ interface FuturePacksModalProps {
 
 const PARCEL_LABELS = ['包裹 · 壹', '包裹 · 贰', '包裹 · 叁', '包裹 · 肆'];
 
-const WRAPPED_CLUES = [
-  '粗麻描金布包得严严实实，绳结下压着一张古意书签，摇一摇似有竹简与算珠轻响…',
-  '朱红锦缎包裹沉甸甸的，封口系着赤金流苏死结，透出一股破局成事的锐气…',
-  '星纹织锦包裹散发微暖柔光，丝绦蝴蝶结精巧考究，似藏着令人瞩目的璀璨器物…',
-];
-
 const THEME_STYLES: Record<
   PackAccentTheme,
   {
@@ -144,58 +138,49 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
             <X className="h-4 w-4" />
           </button>
 
-          <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a548]/35 bg-[#d4a548]/10 px-3 py-0.5 text-[11px] tracking-[0.2em] text-[#f3cf7a]">
+          <div className="flex items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a548]/35 bg-[#d4a548]/10 px-3 py-0.5 text-[11px] tracking-[0.18em] text-[#f3cf7a]">
               <Flame className="h-3 w-3" />
-              一炷心香 · 虔诚许愿
-            </div>
-            <h2 className="zen-gold-text mt-2 text-xl font-bold tracking-widest sm:text-2xl">
-              执香跪拜 · 默呈心愿
-            </h2>
-            <p className="mt-1 text-xs text-[#cbb894]/80">
-              择一尊神佛，跪于蒲团三拜呈愿；心诚所至，神明或有意外包裹落于座前
-            </p>
+              焚香三拜 · 祈愿降匣
+            </span>
           </div>
 
-          <form onSubmit={handleSubmitWish} className="mt-4 space-y-4">
-            <div>
-              <div className="mb-1.5 text-[11px] text-[#cbb894]">参拜殿堂：</div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {HALLS.map((h) => {
-                  const active = h.id === selectedHallId;
-                  return (
-                    <button
-                      key={h.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedHallId(h.id);
-                        onPreviewHall?.(h.id);
-                      }}
-                      className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center transition ${
-                        active
-                          ? 'border-[#e2b65a] bg-[#e2b65a]/20 text-[#fff1cf] shadow-[0_0_16px_rgba(226,182,90,0.22)]'
-                          : 'border-white/10 bg-white/[0.03] text-[#cbb894] hover:border-[#d4a548]/40'
-                      }`}
-                    >
-                      <span className="text-xs font-bold">{h.shortName}</span>
-                      <span className="mt-0.5 w-full truncate text-[10px] opacity-80">
-                        {h.deityName.replace(/^.*·\s*/, '')}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+          <form onSubmit={handleSubmitWish} className="mt-3.5 space-y-3.5">
+            <div className="grid grid-cols-5 gap-1.5">
+              {HALLS.map((h) => {
+                const active = h.id === selectedHallId;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedHallId(h.id);
+                      onPreviewHall?.(h.id);
+                    }}
+                    className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center transition ${
+                      active
+                        ? 'border-[#e2b65a] bg-[#e2b65a]/20 text-[#fff1cf] shadow-[0_0_16px_rgba(226,182,90,0.22)]'
+                        : 'border-white/10 bg-white/[0.03] text-[#cbb894] hover:border-[#d4a548]/40'
+                    }`}
+                  >
+                    <span className="text-xs font-bold">{h.shortName}</span>
+                    <span className="mt-0.5 w-full truncate text-[10px] opacity-75">
+                      {Number(h.baseFreq.toFixed(1))}Hz
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-b from-[#331210]/70 to-[#1a0908]/85 p-3.5">
+            <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-b from-[#331210]/70 to-[#1a0908]/85 p-3">
               <textarea
                 value={wishInput}
                 onChange={(e) => setWishInput(e.target.value)}
-                rows={3}
-                placeholder={`跪在「${targetHall.deityName}」座前，写下你此刻最想达成的心愿…`}
+                rows={2}
+                placeholder={`向${targetHall.deityName}默念心愿…`}
                 className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#fff3d6] placeholder-[#b99b7c]/65 focus:outline-none"
               />
-              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-amber-300/15 pt-2.5">
+              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-amber-300/15 pt-2">
                 {targetHall.sampleWishes.map((sample) => (
                   <button
                     key={sample}
@@ -203,7 +188,7 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
                     onClick={() => setWishInput(sample)}
                     className="rounded-full border border-amber-200/20 bg-black/30 px-2.5 py-0.5 text-[11px] text-[#e7d4b5] transition hover:border-[#e2b65a]/60 hover:text-[#fff2d0]"
                   >
-                    “{sample}”
+                    {sample}
                   </button>
                 ))}
               </div>
@@ -212,10 +197,10 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
             <button
               type="submit"
               disabled={!wishInput.trim()}
-              className="animate-pulse-glow flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e6bc63] via-[#d49e3d] to-[#b07921] py-3.5 text-sm font-bold tracking-widest text-[#1a1006] shadow-xl transition hover:brightness-110 disabled:opacity-40"
+              className="animate-pulse-glow flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e6bc63] via-[#d49e3d] to-[#b07921] py-3 text-sm font-bold tracking-widest text-[#1a1006] shadow-xl transition hover:brightness-110 disabled:opacity-40"
             >
               <Flame className="h-4 w-4" />
-              燃香三拜 · 向{targetHall.deityName}呈上心愿
+              燃香三拜呈愿
             </button>
           </form>
         </div>
@@ -256,18 +241,15 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
             <X className="h-4 w-4" />
           </button>
 
-          <div className="text-xs tracking-[0.22em] text-[#e2b65a]">
-            {manifestation.deityName}座前掉落 · {PARCEL_LABELS[pIdx] ?? `包裹 · ${pIdx + 1}`}
+          <div className="inline-block rounded-full border border-[#d4a548]/35 bg-[#d4a548]/10 px-3 py-0.5 text-[11px] tracking-[0.18em] text-[#e2b65a]">
+            {manifestation.deityName} · {PARCEL_LABELS[pIdx] ?? `包裹 · ${pIdx + 1}`}
           </div>
-          <h3 className="zen-gold-text mt-1.5 text-xl font-bold tracking-wider">
-            你拾起了地上的神秘包裹
-          </h3>
 
           {/* Interactive Wrapped Parcel Box */}
           <button
             type="button"
             onClick={handleUntieClick}
-            className={`group relative mx-auto my-6 flex h-44 w-56 flex-col items-center justify-center rounded-3xl border-2 border-[#f3cf7a]/70 bg-gradient-to-br from-[#7c1d18] via-[#541310] to-[#340b09] shadow-[0_18px_45px_rgba(0,0,0,0.75),0_0_32px_rgba(243,207,122,0.28)] transition-all duration-300 hover:scale-105 ${
+            className={`group relative mx-auto my-5 flex h-44 w-56 flex-col items-center justify-center rounded-3xl border-2 border-[#f3cf7a]/70 bg-gradient-to-br from-[#7c1d18] via-[#541310] to-[#340b09] shadow-[0_18px_45px_rgba(0,0,0,0.75),0_0_32px_rgba(243,207,122,0.28)] transition-all duration-300 hover:scale-105 ${
               tearingAnim ? 'scale-110 opacity-40 rotate-3' : 'animate-float-slow'
             }`}
           >
@@ -281,25 +263,21 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
             </div>
           </button>
 
-          <p className="mx-auto max-w-xs text-xs leading-relaxed text-[#e6d4b5]/90">
-            {WRAPPED_CLUES[pIdx % WRAPPED_CLUES.length]}
-          </p>
-
-          <div className="mt-5 flex flex-col gap-2">
+          <div className="mt-2 flex flex-col gap-2">
             <button
               type="button"
               onClick={handleUntieClick}
               className="animate-pulse-glow flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#f0c76e] via-[#d8a13f] to-[#b0781e] py-3 text-sm font-bold tracking-wider text-[#1a0f05] shadow-xl transition hover:brightness-110"
             >
               <PackageOpen className="h-4 w-4" />
-              扯开金绳 · 亲手拆开包裹
+              亲手拆封
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="py-1.5 text-xs text-[#cbb894]/75 transition hover:text-white"
+              className="py-1 text-xs text-[#cbb894]/75 transition hover:text-white"
             >
-              先放回地上，看看别的包裹
+              暂放地面
             </button>
           </div>
         </div>
@@ -375,16 +353,18 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
         {/* Opened Parcel Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Deity Slip tucked inside the parcel */}
-          <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-r from-[#29180d]/90 to-[#1b1009]/95 px-4 py-3.5 text-xs leading-relaxed text-[#f3e4c8]">
-            <span className="font-bold text-[#f3cf7a]">【{manifestation.deityName}附在包裹里的字条】</span>
-            {pack.matchReason}（所应心愿：“{manifestation.wishText}”）
+          <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-r from-[#29180d]/90 to-[#1b1009]/95 px-4 py-3 text-xs leading-relaxed text-[#f3e4c8]">
+            <span className="mr-2 rounded bg-[#d4a548]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f3cf7a]">
+              {manifestation.deityName}
+            </span>
+            {pack.matchReason}
           </div>
 
           {/* Section 1: The Future Vision inside this Parcel */}
           <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-br from-[#261910]/95 via-[#17100b]/95 to-[#101920]/85 p-4 sm:p-5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#f3cf7a]">
               <Compass className="h-4 w-4" />
-              <span>包裹映出的未来图景</span>
+              <span>未来图景</span>
             </div>
 
             <h3 className="zen-gold-text mt-2 text-lg font-bold sm:text-xl">
@@ -408,10 +388,10 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
           </div>
 
           {/* Section 2: Items Unpacked from the Parcel */}
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-[#fde8b8]">
               <Gift className="h-4 w-4 text-[#e2b65a]" />
-              <span>从包裹里翻出来的通关物品（通往这一未来的必备清单）</span>
+              <span>匣中器物</span>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-12">
@@ -420,7 +400,7 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#f3cf7a]">
                     <Key className="h-3.5 w-3.5" />
-                    Keywords · 关键心法词
+                    心法词
                   </div>
                   <div className="space-y-2.5">
                     {pack.keywords.map((kw, kIdx) => {
@@ -459,7 +439,7 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
                 <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
                   <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#f3cf7a]">
                     <Layers className="h-3.5 w-3.5" />
-                    Key Products · 核心工具与代表载体
+                    核心载体
                   </div>
                   <div className="space-y-2.5">
                     {pack.keyProducts.map((kp, kpIdx) => (
@@ -475,12 +455,9 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
 
               {/* Essential Goods (重要商品) */}
               <div className="rounded-2xl border border-[#d4a548]/30 bg-gradient-to-b from-[#23170e]/75 to-[#140d08]/90 p-4 lg:col-span-7">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#fde6a6]">
-                    <ShoppingBag className="h-4 w-4 text-[#e2b65a]" />
-                    重要商品 · 抵达此未来所需的现实好物
-                  </div>
-                  <span className="text-[11px] text-[#cbb894]/75">包裹内压箱实物清单</span>
+                <div className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#fde6a6]">
+                  <ShoppingBag className="h-4 w-4 text-[#e2b65a]" />
+                  通关好物
                 </div>
 
                 <div className="space-y-3">
@@ -542,7 +519,7 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
             </div>
           </div>
 
-          {/* Bottom Bar: Encourage Returning to Temple Floor to Open Remaining Parcels! */}
+          {/* Bottom Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d4a548]/20 pt-4">
             {remainingUnopened > 0 ? (
               <button
@@ -551,28 +528,28 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
                 className="animate-pulse-glow flex items-center gap-2 rounded-xl border border-amber-300/60 bg-amber-500/20 px-4 py-2.5 text-xs font-bold text-[#fff0c4] transition hover:bg-amber-500/35"
               >
                 <PackageOpen className="h-4 w-4 text-[#f5c869]" />
-                继续去拆地上剩下的 {remainingUnopened} 个包裹 →
+                拆剩余 {remainingUnopened} 匣 →
               </button>
             ) : (
-              <span className="text-xs text-[#cbb894]/85">
-                地上 3 个包裹已全部拆开，可在上方自由切换对比不同未来。
+              <span className="rounded-full border border-[#d4a548]/25 bg-white/5 px-3 py-1 text-xs text-[#cbb894]">
+                三匣尽启
               </span>
             )}
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => onConsultDeityAboutPack(manifestation, pack)}
-                className="flex items-center gap-1.5 rounded-xl border border-[#d4a548]/40 bg-white/5 px-4 py-2.5 text-xs font-medium text-[#fde8b8] transition hover:bg-[#d4a548]/15"
+                className="flex items-center gap-1.5 rounded-xl border border-[#d4a548]/40 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-[#fde8b8] transition hover:bg-[#d4a548]/15"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#e2b65a]" />
-                叩请{manifestation.deityName}细讲第一步
+                AI 首步指点
               </button>
 
               <button
                 type="button"
                 onClick={() => onSelectPack(manifestation.id, pack.id)}
-                className={`flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-bold shadow-lg transition ${
+                className={`flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold shadow-lg transition ${
                   manifestation.selectedPackId === pack.id
                     ? 'border border-emerald-400/50 bg-emerald-500/25 text-emerald-100'
                     : 'bg-gradient-to-r from-[#e2b65a] to-[#b58129] text-[#1a1007] hover:brightness-110'
@@ -581,12 +558,12 @@ export const FuturePacksModal: React.FC<FuturePacksModalProps> = ({
                 {manifestation.selectedPackId === pack.id ? (
                   <>
                     <Check className="h-4 w-4" />
-                    已收下「{pack.celebrityName}」未来包裹
+                    已珍藏
                   </>
                 ) : (
                   <>
                     <Star className="h-4 w-4" />
-                    收下这份未来包裹 (+3 功德)
+                    珍藏此匣 (+3)
                   </>
                 )}
               </button>

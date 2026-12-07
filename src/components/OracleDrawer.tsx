@@ -74,18 +74,18 @@ export const OracleDrawer: React.FC<OracleDrawerProps> = ({
   return (
     <aside className="zen-panel pointer-events-auto fixed right-4 top-20 bottom-24 z-30 flex w-[390px] max-w-[calc(100vw-2rem)] flex-col rounded-2xl text-[#f4ead5]">
       {/* Header */}
-      <div className="flex items-start justify-between border-b border-[#d4a548]/20 px-5 py-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: hall.accentColor, boxShadow: `0 0 10px ${hall.accentColor}` }}
-            />
-            <h2 className="text-lg font-semibold tracking-wide text-[#fde8b8]">
-              {hall.name} · {hall.deityName}
-            </h2>
-          </div>
-          <p className="mt-0.5 text-xs text-[#cbb894]/80">{hall.domain}</p>
+      <div className="flex items-center justify-between border-b border-[#d4a548]/20 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span
+            className="inline-block h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: hall.accentColor, boxShadow: `0 0 10px ${hall.accentColor}` }}
+          />
+          <h2 className="text-sm font-bold tracking-wide text-[#fde8b8]">
+            {hall.name} · {Number(hall.baseFreq.toFixed(1))}Hz
+          </h2>
+          <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-[#cbb894]">
+            {hall.deityName.replace(/^.*·\s*/, '')}
+          </span>
         </div>
         <div className="flex items-center gap-1.5">
           {messages.length > 0 && (
@@ -142,54 +142,47 @@ export const OracleDrawer: React.FC<OracleDrawerProps> = ({
         </button>
       </div>
 
-      {/* Drawn Fortune Summary Strip */}
+      {/* Drawn Fortune Summary Badge */}
       {currentFortune && (
-        <div className="mx-4 mt-3 rounded-xl border border-[#d4a548]/30 bg-gradient-to-r from-[#2c190e]/80 to-[#1b110c]/80 px-3.5 py-2.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-[#f3cf7a]">
-              当前灵签：{currentFortune.numberLabel} · {currentFortune.grade}《{currentFortune.title}》
-            </span>
-          </div>
-          <p className="mt-1 text-[#dfd0b4]/90">{currentFortune.poem.join('，')}。</p>
+        <div className="mx-4 mt-2.5 flex items-center justify-between rounded-full border border-[#d4a548]/30 bg-[#24160d]/85 px-3 py-1 text-[11px]">
+          <span className="font-semibold text-[#f3cf7a]">
+            灵签 · {currentFortune.numberLabel}《{currentFortune.title}》
+          </span>
+          <span className="text-[#cbb894]">{currentFortune.grade}</span>
         </div>
       )}
 
       {/* Dialogue Stream */}
-      <div ref={scrollRef} className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
-        <div className="rounded-xl border border-[#d4a548]/20 bg-[#22160f]/75 p-3.5 text-sm leading-relaxed text-[#f2e5cb]">
-          <div className="mb-1 text-xs font-medium text-[#d4a548]">{hall.deityName} · 法音垂询</div>
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        <div className="rounded-xl border border-[#d4a548]/20 bg-[#22160f]/75 px-3 py-2.5 text-xs leading-relaxed text-[#f2e5cb]">
           {hall.incenseGreeting}
         </div>
 
         {messages.length === 0 && (
-          <div className="space-y-2 pt-1">
-            <div className="text-xs text-[#cbb894]/70">点击快捷心愿倾诉，或行三拜大礼虔诚许愿：</div>
-            <div className="flex flex-col gap-1.5">
-              {hall.sampleWishes.map((w) => (
-                <div
-                  key={w}
-                  className="flex items-center justify-between gap-1.5 rounded-xl border border-[#d4a548]/20 bg-white/[0.03] px-3 py-2 text-xs text-[#e8d9ba]"
+          <div className="flex flex-col gap-1.5 pt-0.5">
+            {hall.sampleWishes.map((w) => (
+              <div
+                key={w}
+                className="flex items-center justify-between gap-1.5 rounded-xl border border-[#d4a548]/20 bg-white/[0.03] px-2.5 py-1.5 text-xs text-[#e8d9ba]"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSendWish(w)}
+                  disabled={loading}
+                  className="flex-1 truncate text-left transition hover:text-[#fff1cf]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSendWish(w)}
-                    disabled={loading}
-                    className="flex-1 text-left transition hover:text-[#fff1cf]"
-                  >
-                    “{w}”
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onPerformRitualWishFromDrawer(w)}
-                    disabled={loading}
-                    className="shrink-0 rounded-lg border border-[#d4a548]/35 bg-[#d4a548]/15 px-2.5 py-1 text-[10px] font-semibold text-[#fde6a6] transition hover:bg-[#d4a548]/30"
-                    title="跪于座前燃香三拜呈上此愿"
-                  >
-                    三拜许愿
-                  </button>
-                </div>
-              ))}
-            </div>
+                  {w}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onPerformRitualWishFromDrawer(w)}
+                  disabled={loading}
+                  className="shrink-0 rounded-lg border border-[#d4a548]/35 bg-[#d4a548]/15 px-2 py-0.5 text-[10px] font-semibold text-[#fde6a6] transition hover:bg-[#d4a548]/30"
+                >
+                  三拜
+                </button>
+              </div>
+            ))}
           </div>
         )}
 
@@ -234,14 +227,14 @@ export const OracleDrawer: React.FC<OracleDrawerProps> = ({
         ))}
 
         {loading && (
-          <div className="mr-2 rounded-xl border border-[#d4a548]/20 bg-[#1b120d]/70 p-3.5 text-xs text-[#d8be86]">
-            香烟缭绕，正在静心聆听并拟定禅示…
+          <div className="mr-2 rounded-xl border border-[#d4a548]/20 bg-[#1b120d]/70 px-3 py-2 text-xs text-[#d8be86]">
+            静心垂听中…
           </div>
         )}
       </div>
 
       {/* Prayer Input */}
-      <form onSubmit={handleSubmit} className="border-t border-[#d4a548]/20 p-3.5 space-y-2">
+      <form onSubmit={handleSubmit} className="border-t border-[#d4a548]/20 p-3 space-y-2">
         <div className="flex items-end gap-2">
           <textarea
             value={input}
@@ -253,14 +246,14 @@ export const OracleDrawer: React.FC<OracleDrawerProps> = ({
               }
             }}
             rows={2}
-            placeholder={`向${hall.deityName}倾诉心事，或输入愿望后行三拜大礼…`}
+            placeholder="默念心愿…"
             className="flex-1 resize-none rounded-xl border border-[#d4a548]/25 bg-black/40 px-3 py-2 text-sm text-[#f4ead5] placeholder-[#9e8c6f] focus:border-[#d4a548] focus:outline-none"
           />
           <button
             type="submit"
             disabled={!input.trim() || loading}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d4a548]/40 bg-[#d4a548]/20 text-[#fde6a6] transition hover:bg-[#d4a548]/35 disabled:opacity-40"
-            title="日常倾诉对话"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4a548]/40 bg-[#d4a548]/20 text-[#fde6a6] transition hover:bg-[#d4a548]/35 disabled:opacity-40"
+            title="倾诉"
           >
             <Send className="h-4 w-4" />
           </button>
@@ -273,7 +266,7 @@ export const OracleDrawer: React.FC<OracleDrawerProps> = ({
           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] py-2 text-xs font-bold text-[#1a1007] shadow-md transition hover:brightness-110 disabled:opacity-40"
         >
           <Flame className="h-3.5 w-3.5" />
-          {input.trim() ? `燃香三拜 · 向${hall.deityName}郑重呈愿` : '执香跪拜 · 郑重许下心愿'}
+          燃香三拜呈愿
         </button>
       </form>
     </aside>

@@ -5,11 +5,6 @@ import {
   VolumeX,
   Sparkles,
   ScrollText,
-  Compass,
-  HeartHandshake,
-  HandHeart,
-  Bell,
-  CircleDot,
   HelpCircle,
   Sun,
   Moon,
@@ -18,7 +13,6 @@ import {
   Clock,
   Eye,
   Users,
-  Gift,
 } from 'lucide-react';
 import { HALLS, HALL_MAP, type HallId } from './data/halls';
 import { drawFortuneForHall, type FortuneSlip } from './data/fortunes';
@@ -37,6 +31,7 @@ import {
 } from './ai/futurePackEngine';
 import { useTempleStore } from './state/templeStore';
 import { TempleCanvas, type CameraViewMode, type TempleCanvasHandle } from './components/TempleCanvas';
+import { TactileRitualDock } from './components/TactileRitualDock';
 import { OracleDrawer } from './components/OracleDrawer';
 import { FortuneModal } from './components/FortuneModal';
 import { MeritAndWishesModal } from './components/MeritAndWishesModal';
@@ -48,6 +43,7 @@ export function App() {
     state,
     chatByHall,
     addMerit,
+    lightLantern,
     lightIncense,
     isIncenseLit,
     recordFortune,
@@ -83,10 +79,17 @@ export function App() {
   const [fortuneModalSlip, setFortuneModalSlip] = useState<FortuneSlip | null>(null);
   const [modalTab, setModalTab] = useState<'wishes' | 'fortunes' | 'ai' | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showGuide, setShowGuide] = useState(false);
+  const [showGesturePill, setShowGesturePill] = useState(true);
+  const [lanternBurstSignal, setLanternBurstSignal] = useState(0);
   const [timeMode, setTimeMode] = useState<TimeMode>('auto');
   const [autoTime, setAutoTime] = useState(() => resolveTimePhaseFromDate());
   const [viewMode, setViewMode] = useState<CameraViewMode>('third');
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowGesturePill(false), 7500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -139,32 +142,56 @@ export function App() {
       templeAudio.playIncenseChime();
       lightIncense(hallId);
       canvasRef.current?.triggerIncenseVisual(hallId, true);
-      showToast(`已在「${HALL_MAP[hallId].name}」敬奉三炷清香（功德 +3）`);
+      showToast(`${HALL_MAP[hallId].shortName}敬香 · 功德 +3`);
     },
     [lightIncense, showToast],
   );
 
   const handleKnockWoodfish = useCallback(
-    (hallId: HallId) => {
+    (hallId: HallId, combo = 1, silentToast = false) => {
       templeAudio.unlockAndStartAmbient(HALL_MAP[hallId].baseFreq);
-      templeAudio.playWoodenFish();
+      templeAudio.playWoodenFish(combo);
       addMerit(1);
       canvasRef.current?.triggerWoodfishVisual(hallId);
-      showToast('木鱼轻叩，妄念渐消（功德 +1）');
+      if (!silentToast) {
+        showToast('木鱼轻叩 · 功德 +1');
+      }
     },
     [addMerit, showToast],
   );
 
   const handleStrikeBowl = useCallback(
-    (hallId: HallId) => {
+    (hallId: HallId, silentToast = false) => {
       const h = HALL_MAP[hallId];
       templeAudio.unlockAndStartAmbient(h.baseFreq);
       templeAudio.playSingingBowl(h.baseFreq * 2);
+      addMerit(1);
       canvasRef.current?.triggerBowlVisual(hallId);
-      showToast(`颂钵余韵悠长，心神澄明`);
+      if (!silentToast) {
+        showToast(`颂钵清音 · ${Number(h.baseFreq.toFixed(1))}Hz`);
+      }
     },
-    [showToast],
+    [addMerit, showToast],
   );
+
+  const handleInstantFortunePop = useCallback(
+    (hallId: HallId) => {
+      const h = HALL_MAP[hallId];
+      const slip = drawFortuneForHall(hallId);
+      setActiveFortune(slip);
+      setFortuneModalSlip(slip);
+      recordFortune(hallId, h.name, slip);
+    },
+    [recordFortune],
+  );
+
+  const handleLightSkyLantern = useCallback(() => {
+    const freq = currentHallId ? HALL_MAP[currentHallId].baseFreq : 136.1;
+    templeAudio.unlockAndStartAmbient(freq);
+    templeAudio.playLanternChime();
+    lightLantern(1);
+    canvasRef.current?.spawnSkyLantern(1);
+  }, [currentHallId, lightLantern]);
 
   const handleDrawFortune = useCallback(
     (hallId: HallId) => {
@@ -172,7 +199,7 @@ export function App() {
       templeAudio.unlockAndStartAmbient(h.baseFreq);
       templeAudio.playFortuneShake();
       canvasRef.current?.triggerFortuneVisual(hallId);
-      showToast('诚心摇签中…');
+      showToast('摇签中…');
       window.setTimeout(() => {
         const slip = drawFortuneForHall(hallId);
         setActiveFortune(slip);
@@ -188,7 +215,7 @@ export function App() {
     templeAudio.unlockAndStartAmbient(HALL_MAP[currentHallId].baseFreq);
     canvasRef.current?.performBow();
     addMerit(3);
-    showToast(`虔诚三拜叩首，所愿皆悉（功德 +3）`);
+    showToast('虔诚三拜 · 功德 +3');
   }, [currentHallId, addMerit, showToast]);
 
   const handleInteract = useCallback(
@@ -240,7 +267,8 @@ export function App() {
         templeAudio.unlockAndStartAmbient(136.1);
         templeAudio.playTempleBell();
         addMerit(2);
-        showToast('大宝鼎前叩响幽钟，愿风调雨顺、十方安宁（功德 +2）');
+        canvasRef.current?.spawnSkyLantern(1);
+        showToast('宝鼎幽钟 · 功德 +2');
       }
     },
     [
@@ -286,6 +314,9 @@ export function App() {
       });
       recordWish(hall.id, hall.name, hall.deityName, wishText, res.reply);
       templeAudio.playIncenseChime();
+      lightLantern(1);
+      canvasRef.current?.spawnSkyLantern(1);
+      setLanternBurstSignal((n) => n + 1);
 
       if (res.fallbackReason) {
         showToast(`云端 AI 繁忙，已由禅意引擎即刻响应`);
@@ -323,10 +354,13 @@ export function App() {
       setIsHistoricalView(false);
       canvasRef.current?.clearDivineGiftVisual();
 
-      // Unlock hall ambience, light 3 incense sticks, kneel on center cushion & bow 3 times!
+      // Unlock hall ambience, light 3 incense sticks, release floating lotus lanterns, kneel & bow 3 times!
       templeAudio.unlockAndStartAmbient(hall.baseFreq);
       templeAudio.playIncenseChime();
       lightIncense(hallId);
+      lightLantern(1);
+      canvasRef.current?.spawnSkyLantern(3);
+      setLanternBurstSignal((n) => n + 1);
       canvasRef.current?.performWishRitual(hallId);
       setRitualOverlay({ phase: 'praying', hallId, wishText });
 
@@ -370,6 +404,7 @@ export function App() {
       appendChatMessage,
       attachManifestationToLatestWish,
       lightIncense,
+      lightLantern,
       state.aiSettings,
     ],
   );
@@ -478,13 +513,13 @@ export function App() {
               setShowGuide(false);
               canvasRef.current?.walkToCourtyard();
             }}
-            className={`rounded-full px-3.5 py-1.5 text-xs transition ${
+            className={`rounded-full px-3 py-1.5 text-xs transition ${
               currentHallId === null
                 ? 'bg-[#d4a548]/25 font-semibold text-[#fde8b8] ring-1 ring-[#d4a548]/45'
                 : 'text-[#cbb894] hover:bg-white/5 hover:text-white'
             }`}
           >
-            庭院中庭
+            中庭
           </button>
           {HALLS.map((h) => {
             const active = currentHallId === h.id;
@@ -496,7 +531,7 @@ export function App() {
                   setShowGuide(false);
                   canvasRef.current?.walkToHall(h.id, false);
                 }}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition ${
                   active
                     ? 'bg-[#d4a548]/25 font-semibold text-[#fde8b8] ring-1 ring-[#d4a548]/45'
                     : 'text-[#cbb894] hover:bg-white/5 hover:text-white'
@@ -516,7 +551,7 @@ export function App() {
         </nav>
 
         {/* Right Controls: Time-of-Day Switcher, Merit, AI Settings, Audio */}
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
           <div
             className="zen-panel flex items-center gap-0.5 rounded-full p-1 text-[11px]"
             role="group"
@@ -524,11 +559,11 @@ export function App() {
           >
             {(
               [
-                { mode: 'auto' as TimeMode, short: `自动·${autoTime.label}`, icon: Clock, toast: `已开启「跟随真实日出日落」（${autoTime.clockText} · ${autoTime.label}）` },
-                { mode: 'dawn' as TimeMode, short: '晨曦', icon: Sunrise, toast: '已切换至「晨钟破晓」天象' },
-                { mode: 'day' as TimeMode, short: '白昼', icon: Sun, toast: '已切换至「白昼晴空」天象' },
-                { mode: 'dusk' as TimeMode, short: '黄昏', icon: Sunset, toast: '已切换至「暮鼓晚照」天象' },
-                { mode: 'night' as TimeMode, short: '禅夜', icon: Moon, toast: '已切换至「星月禅夜」天象' },
+                { mode: 'auto' as TimeMode, short: '实时', icon: Clock, toast: `实时天象 · ${autoTime.label}` },
+                { mode: 'dawn' as TimeMode, short: '晨', icon: Sunrise, toast: '晨钟破晓' },
+                { mode: 'day' as TimeMode, short: '昼', icon: Sun, toast: '白昼晴空' },
+                { mode: 'dusk' as TimeMode, short: '昏', icon: Sunset, toast: '暮鼓晚照' },
+                { mode: 'night' as TimeMode, short: '夜', icon: Moon, toast: '星月禅夜' },
               ] as const
             ).map(({ mode, short, icon: Icon, toast }) => {
               const active = timeMode === mode;
@@ -540,8 +575,8 @@ export function App() {
                     setTimeMode(mode);
                     showToast(toast);
                   }}
-                  title={mode === 'auto' ? `跟随本地时间 (${autoTime.clockText})` : short}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                  title={mode === 'auto' ? `跟随本地时间 (${autoTime.clockText} · ${autoTime.label})` : toast}
+                  className={`flex items-center gap-1 rounded-full px-2 py-1 transition ${
                     active
                       ? 'bg-[#d4a548]/25 font-semibold text-[#fde8b8] ring-1 ring-[#d4a548]/45'
                       : 'text-[#cbb894] hover:bg-white/5 hover:text-white'
@@ -557,17 +592,17 @@ export function App() {
           <button
             onClick={toggleViewMode}
             title="按 V 键快速切换视角"
-            className="zen-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
+            className="zen-panel flex items-center gap-1 rounded-full px-2.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
           >
             {viewMode === 'third' ? (
               <>
                 <Users className="h-3.5 w-3.5 text-[#e2b65a]" />
-                <span>第三人称</span>
+                <span>三人称</span>
               </>
             ) : (
               <>
                 <Eye className="h-3.5 w-3.5 text-[#e2b65a]" />
-                <span>第一人称</span>
+                <span>一人称</span>
               </>
             )}
           </button>
@@ -579,15 +614,15 @@ export function App() {
               setActiveManifestation(null);
               setFuturePacksOpen(true);
             }}
-            className="animate-pulse-glow flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-3.5 py-2 text-xs font-bold text-[#1a1007] shadow-lg transition hover:brightness-110"
+            className="animate-pulse-glow flex items-center gap-1 rounded-full bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-3 py-2 text-xs font-bold text-[#1a1007] shadow-lg transition hover:brightness-110"
           >
             <Flame className="h-3.5 w-3.5" />
-            <span>虔诚许愿</span>
+            <span>许愿</span>
           </button>
 
           <button
             onClick={() => setModalTab('wishes')}
-            className="zen-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
+            className="zen-panel flex items-center gap-1 rounded-full px-2.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
           >
             <ScrollText className="h-3.5 w-3.5 text-[#e2b65a]" />
             <span>功德</span>
@@ -596,10 +631,11 @@ export function App() {
 
           <button
             onClick={() => setModalTab('ai')}
-            className="zen-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
+            title="AI 灵境设置"
+            className="zen-panel flex items-center gap-1 rounded-full px-2.5 py-2 text-xs text-[#f4ead5] transition hover:border-[#d4a548]/60"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#e2b65a]" />
-            <span className="hidden sm:inline">AI 设置</span>
+            <span className="hidden sm:inline">AI</span>
           </button>
 
           <button
@@ -657,21 +693,32 @@ export function App() {
         ))}
       </div>
 
-      {/* Subtle Welcome / Controls Hint */}
-      {showGuide && !currentHallId && (
-        <div className="zen-panel pointer-events-auto fixed left-4 top-24 z-20 max-w-xs rounded-2xl p-4 text-xs leading-relaxed text-[#dfd0b4] sm:left-6">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="font-semibold text-[#f3cf7a]">入寺礼佛指引</span>
+      {/* Ultra-Minimal Auto-Fading Floating Gesture Pill */}
+      {showGesturePill && !showGuide && !ritualOverlay && (
+        <div className="pointer-events-none fixed left-1/2 top-16 z-20 hidden -translate-x-1/2 lg:block">
+          <div className="rounded-full border border-[#d4a548]/25 bg-black/45 px-3.5 py-1 text-[11px] tracking-wider text-[#e5d4b3]/85 backdrop-blur-md">
+            WASD 漫步 · 拖拽环顾 · 点击法器互动
+          </div>
+        </div>
+      )}
+
+      {/* Compact On-Demand Controls Popover (? button only) */}
+      {showGuide && (
+        <div className="zen-panel pointer-events-auto fixed right-4 top-16 z-30 w-68 rounded-2xl p-3.5 text-xs text-[#dfd0b4] sm:right-6">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="font-semibold text-[#f3cf7a]">操作速览</span>
             <button onClick={() => setShowGuide(false)} className="text-[#cbb894]/70 hover:text-white">
               收起
             </button>
           </div>
-          <ul className="space-y-1 text-[11px] text-[#d5c5a5]/90">
-            <li>• <strong>拖拽画面</strong> 环顾古刹，<strong>WASD / 方向键</strong> 漫步，<strong>V 键 / 顶部按钮</strong> 切换一/三人称</li>
-            <li>• 点击 <strong>虔诚许愿</strong> 在神佛座前燃香三拜呈递心愿，诚心所至或有神明降赐神秘锦匣</li>
-            <li>• 进殿后点击 <strong>草编蒲团</strong> 即可真实跪坐仰视拜佛（滚轮可调第三人称视距）</li>
-            <li>• 点击供桌 <strong>香炉、木鱼、颂钵、签筒</strong> 或直接与神佛对话倾诉</li>
-          </ul>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">WASD 漫步</span>
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">拖拽环顾</span>
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">Space 敲木鱼</span>
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">V 切换视角</span>
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">转圈摩颂钵</span>
+            <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1">按住摇灵签</span>
+          </div>
         </div>
       )}
 
@@ -693,21 +740,35 @@ export function App() {
         </div>
       )}
 
-      {/* Hall Description Banner (when standing inside a hall and drawer closed) */}
+      {/* Crisp Atmospheric Hall Badge & Poetic Wish Chips (when standing inside a hall) */}
       {activeHall && !oracleOpen && (
-        <div className="zen-panel pointer-events-auto fixed left-4 top-24 z-20 hidden w-72 rounded-2xl p-4 sm:left-6 md:block">
-          <div className="text-[11px] tracking-widest text-[#d4a548]">{activeHall.subtitle}</div>
-          <div className="mt-0.5 text-base font-bold text-[#fde8b8]">
-            {activeHall.name} · {activeHall.deityName}
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#d9c9aa]/85">{activeHall.description}</p>
-          <div className="mt-3 flex items-center gap-2 text-[11px]">
-            <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[#cbb894]">
-              {isKneeling ? '正跪蒲团仰礼中' : '殿前站立参拜'}
+        <div className="zen-panel pointer-events-auto fixed left-4 top-20 z-20 hidden max-w-xs rounded-2xl px-3.5 py-2.5 sm:left-6 md:block">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: activeHall.accentColor, boxShadow: `0 0 8px ${activeHall.accentColor}` }}
+            />
+            <span className="text-xs font-bold text-[#fde8b8]">
+              {activeHall.name} · {Number(activeHall.baseFreq.toFixed(1))}Hz
+            </span>
+            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-[#cbb894]">
+              {isKneeling ? '跪礼中' : '参拜'}
             </span>
             {isIncenseLit(activeHall.id) && (
-              <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-amber-200">三炷清香缭绕</span>
+              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-200">清香已燃</span>
             )}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {activeHall.domain.split(' · ').map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setOracleOpen(true)}
+                className="rounded-full border border-[#d4a548]/25 bg-[#d4a548]/10 px-2.5 py-0.5 text-[10px] text-[#f3cf7a] transition hover:border-[#d4a548]/55 hover:bg-[#d4a548]/20"
+              >
+                {tag}
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -716,34 +777,27 @@ export function App() {
       {ritualOverlay && (
         <>
           {ritualOverlay.phase === 'praying' ? (
-            <div className="pointer-events-none fixed inset-x-0 top-24 z-30 flex justify-center px-4">
-              <div className="zen-panel max-w-lg rounded-2xl border border-[#e2b65a]/45 bg-[#19100a]/88 px-6 py-3.5 text-center shadow-2xl">
-                <div className="text-[11px] tracking-[0.25em] text-[#e2b65a]">
-                  {HALL_MAP[ritualOverlay.hallId].name} · 虔诚三拜呈愿
-                </div>
-                <div className="mt-1 text-sm font-medium text-[#fff1d0]">
-                  {
-                    [
-                      `一拜呈心 · 三炷清香化作金芒直达${HALL_MAP[ritualOverlay.hallId].deityName}座前…`,
-                      `二拜涤虑 · 殿上烛火微晃，${HALL_MAP[ritualOverlay.hallId].deityName}正垂目静听你心中所求…`,
-                      `三拜礼成 · 莲台金光微动，冥冥之中似有灵应将临…`,
-                    ][prayerStepIdx]
-                  }
-                </div>
+            <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-4">
+              <div className="zen-panel rounded-full border border-[#e2b65a]/45 bg-[#19100a]/90 px-5 py-2 text-center shadow-2xl">
+                <span className="mr-2 text-[11px] tracking-widest text-[#e2b65a]">
+                  {HALL_MAP[ritualOverlay.hallId].shortName}
+                </span>
+                <span className="text-xs font-semibold text-[#fff1d0]">
+                  {['一拜呈心 · 清香化金芒', '二拜涤虑 · 慈目静垂听', '三拜礼成 · 灵应将临'][prayerStepIdx]}
+                </span>
               </div>
             </div>
           ) : (
             !futurePacksOpen && (
               <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-4">
-                <div className="zen-panel pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-full border border-[#f3cf7a]/60 bg-[#1c1109]/92 px-5 py-2.5 text-xs shadow-[0_12px_36px_rgba(0,0,0,0.7)]">
+                <div className="zen-panel pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 rounded-full border border-[#f3cf7a]/60 bg-[#1c1109]/92 px-4 py-2 text-xs shadow-[0_12px_36px_rgba(0,0,0,0.7)]">
                   <span className="flex items-center gap-1.5 font-semibold text-[#fde6a6]">
                     <Sparkles className="h-3.5 w-3.5 text-[#f5c869]" />
-                    {HALL_MAP[ritualOverlay.hallId].deityName}座前掉下了 3 个神秘包裹！请直接点击地上的包裹亲手拆开
-                    （已拆{' '}
+                    座前降下三枚锦匣 · 点击地面拆封 (
                     {pendingManifestation
                       ? pendingManifestation.packs.filter((p) => unboxedMap[p.id]).length
                       : 0}
-                    /3）
+                    /3)
                   </span>
                   {pendingManifestation &&
                     pendingManifestation.packs.some((p) => unboxedMap[p.id]) && (
@@ -755,7 +809,7 @@ export function App() {
                         }}
                         className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] text-[#dfd0b4] transition hover:text-white"
                       >
-                        收妥包裹
+                        收妥
                       </button>
                     )}
                 </div>
@@ -765,174 +819,67 @@ export function App() {
         </>
       )}
 
-      {/* Bottom Interactive Ritual Dock */}
+      {/* Sleek Translucent Tactile Ritual Instrument Dock (随身法器交互台) */}
       {ritualOverlay?.phase !== 'praying' && (
-        <footer className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-3">
-          {!activeHall ? (
-            <div className="zen-panel pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl px-4 py-2.5">
-              <button
-                onClick={() => {
-                  setShowGuide(false);
-                  setIsHistoricalView(false);
-                  setActiveManifestation(null);
-                  setFuturePacksOpen(true);
-                }}
-                className="animate-pulse-glow flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#e6bc63] to-[#b58129] px-4 py-2 text-xs font-bold text-[#1a1007] shadow-lg transition hover:brightness-110"
-              >
-                <Flame className="h-4 w-4" />
-                焚香许愿
-              </button>
-              <button
-                onClick={() => {
-                  setShowGuide(false);
-                  canvasRef.current?.walkToHall('daxiong', true);
-                }}
-                className="flex items-center gap-1.5 rounded-xl border border-[#d4a548]/45 bg-[#d4a548]/15 px-3.5 py-2 text-xs font-semibold text-[#fde8b8] transition hover:bg-[#d4a548]/25"
-              >
-                <Compass className="h-4 w-4 text-[#e2b65a]" />
-                步入大雄宝殿跪拜
-              </button>
-            <button
-              onClick={() => {
-                setShowGuide(false);
-                canvasRef.current?.walkToHall('caishen', false);
-              }}
-              className="rounded-xl border border-[#d4a548]/30 bg-white/5 px-3.5 py-2 text-xs text-[#fde8b8] transition hover:bg-[#d4a548]/15"
-            >
-              求财运 · 财神殿
-            </button>
-            <button
-              onClick={() => {
-                setShowGuide(false);
-                canvasRef.current?.walkToHall('yaoshi', false);
-              }}
-              className="rounded-xl border border-[#d4a548]/30 bg-white/5 px-3.5 py-2 text-xs text-[#fde8b8] transition hover:bg-[#d4a548]/15"
-            >
-              求健康 · 药师殿
-            </button>
-            <button
-              onClick={() => {
-                setShowGuide(false);
-                canvasRef.current?.walkToHall('wenshu', false);
-              }}
-              className="rounded-xl border border-[#d4a548]/30 bg-white/5 px-3.5 py-2 text-xs text-[#fde8b8] transition hover:bg-[#d4a548]/15"
-            >
-              求学业 · 文殊殿
-            </button>
-            <button
-              onClick={() => {
-                setShowGuide(false);
-                canvasRef.current?.walkToHall('guanyin', false);
-              }}
-              className="rounded-xl border border-[#d4a548]/30 bg-white/5 px-3.5 py-2 text-xs text-[#fde8b8] transition hover:bg-[#d4a548]/15"
-            >
-              求心愿 · 观音阁
-            </button>
-            <button
-              onClick={() => {
-                templeAudio.unlockAndStartAmbient(136.1);
-                templeAudio.playTempleBell();
-                addMerit(1);
-                showToast('幽钟长鸣，尘虑顿息（功德 +1）');
-              }}
-              className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-[#cbb894] transition hover:border-[#d4a548]/50 hover:text-[#fde8b8]"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              叩钟
-            </button>
-          </div>
-        ) : (
-          <div className="zen-panel pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl px-4 py-2.5">
-            <button
-              onClick={() => handleLightIncense(activeHall.id)}
-              className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
-                isIncenseLit(activeHall.id)
-                  ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
-                  : 'border-[#d4a548]/35 bg-white/5 text-[#fde8b8] hover:bg-[#d4a548]/15'
-              }`}
-            >
-              <Flame className="h-3.5 w-3.5" />
-              {isIncenseLit(activeHall.id) ? '添香续愿' : '敬三炷香'}
-            </button>
-
-            {!isKneeling ? (
-              <button
-                onClick={() => canvasRef.current?.kneelInHall(activeHall.id, 1)}
-                className="animate-pulse-glow flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-4 py-2 text-xs font-semibold text-[#1a1007] transition hover:brightness-110"
-              >
-                <HeartHandshake className="h-4 w-4" />
-                跪上蒲团拜佛
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={handleBow}
-                  className="animate-pulse-glow flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-4 py-2 text-xs font-semibold text-[#1a1007] transition hover:brightness-110"
-                >
-                  <HandHeart className="h-4 w-4" />
-                  虔诚三拜叩首 (+3)
-                </button>
-                <button
-                  onClick={() => canvasRef.current?.standUp()}
-                  className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-[#cbb894] transition hover:text-white"
-                >
-                  起身
-                </button>
-              </>
-            )}
-
-            <button
-              onClick={() => handleKnockWoodfish(activeHall.id)}
-              className="flex items-center gap-1.5 rounded-xl border border-[#d4a548]/30 bg-white/5 px-3 py-2 text-xs text-[#e8d9ba] transition hover:bg-[#d4a548]/15"
-            >
-              <CircleDot className="h-3.5 w-3.5" />
-              敲木鱼
-            </button>
-
-            <button
-              onClick={() => handleStrikeBowl(activeHall.id)}
-              className="rounded-xl border border-[#d4a548]/30 bg-white/5 px-3 py-2 text-xs text-[#e8d9ba] transition hover:bg-[#d4a548]/15"
-            >
-              叩颂钵
-            </button>
-
-            <button
-              onClick={() => handleDrawFortune(activeHall.id)}
-              className="flex items-center gap-1.5 rounded-xl border border-[#d4a548]/35 bg-[#d4a548]/10 px-3.5 py-2 text-xs font-medium text-[#fde6a6] transition hover:bg-[#d4a548]/20"
-            >
-              <ScrollText className="h-3.5 w-3.5" />
-              摇签求签
-            </button>
-
-            <button
-              onClick={() => {
-                setIsHistoricalView(false);
-                setActiveManifestation(null);
-                setFuturePacksOpen(true);
-              }}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e2b65a] to-[#b58129] px-3.5 py-2 text-xs font-bold text-[#1a1007] shadow-md transition hover:brightness-110"
-            >
-              <Flame className="h-3.5 w-3.5" />
-              燃香许愿
-            </button>
-
-            <button
-              onClick={() => setOracleOpen((v) => !v)}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-[#fff0c7] transition hover:bg-amber-500/30"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {oracleOpen ? '收起禅示' : '日常倾诉'}
-            </button>
-
-            <button
-              onClick={() => canvasRef.current?.walkToCourtyard()}
-              className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-[#cbb894] transition hover:text-white"
-            >
-              出殿
-            </button>
-          </div>
-        )}
-      </footer>
+        <TactileRitualDock
+          activeHall={activeHall}
+          isKneeling={isKneeling}
+          hasIncense={activeHall ? isIncenseLit(activeHall.id) : false}
+          oracleOpen={oracleOpen}
+          lanternCount={state.lanternCount}
+          spaceShortcutEnabled={!futurePacksOpen && modalTab === null}
+          lanternBurstSignal={lanternBurstSignal}
+          onKnockWoodfish={(combo) => {
+            setShowGesturePill(false);
+            handleKnockWoodfish(currentHallId ?? 'daxiong', combo, true);
+          }}
+          onStrikeBowl={() => {
+            setShowGesturePill(false);
+            handleStrikeBowl(currentHallId ?? 'daxiong', true);
+          }}
+          onRubBowlMerit={() => {
+            addMerit(1);
+            if (currentHallId) canvasRef.current?.triggerBowlVisual(currentHallId);
+          }}
+          onShakeFortuneStart={() => {
+            setShowGesturePill(false);
+            if (currentHallId) canvasRef.current?.triggerFortuneVisual(currentHallId);
+          }}
+          onFortunePopped={() => handleInstantFortunePop(currentHallId ?? 'daxiong')}
+          onLightLantern={() => {
+            setShowGesturePill(false);
+            handleLightSkyLantern();
+          }}
+          onOpenWishModal={() => {
+            setShowGuide(false);
+            setShowGesturePill(false);
+            setIsHistoricalView(false);
+            setActiveManifestation(null);
+            setFuturePacksOpen(true);
+          }}
+          onEnterMainHallKneel={() => {
+            setShowGuide(false);
+            setShowGesturePill(false);
+            canvasRef.current?.walkToHall('daxiong', true);
+          }}
+          onStrikeTempleBell={() => {
+            setShowGesturePill(false);
+            templeAudio.unlockAndStartAmbient(136.1);
+            templeAudio.playTempleBell();
+            addMerit(1);
+            showToast('幽钟长鸣 · 功德 +1');
+          }}
+          onLightIncense={() => {
+            if (activeHall) handleLightIncense(activeHall.id);
+          }}
+          onKneel={() => {
+            if (activeHall) canvasRef.current?.kneelInHall(activeHall.id, 1);
+          }}
+          onStandUp={() => canvasRef.current?.standUp()}
+          onBow={handleBow}
+          onToggleOracle={() => setOracleOpen((v) => !v)}
+          onLeaveHall={() => canvasRef.current?.walkToCourtyard()}
+        />
       )}
 
       {/* AI Deity Oracle Drawer */}
@@ -1006,6 +953,7 @@ export function App() {
       <MeritAndWishesModal
         openTab={modalTab}
         meritCount={state.meritCount}
+        lanternCount={state.lanternCount}
         wishes={state.wishes}
         fortunes={state.fortunes}
         aiSettings={state.aiSettings}
