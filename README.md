@@ -5,7 +5,7 @@
 
 [**🇨🇳 简体中文**](./README.md) · [**🇺🇸 English**](./README.en.md)
 
-[![Live 3D Sanctuary](https://img.shields.io/badge/🏮_步入云禅古寺-Live_3D_Sanctuary-d4a548?style=for-the-badge)](https://aicuc.github.io/simiao/)
+[![Live 3D Sanctuary](https://img.shields.io/badge/🏮_步入云禅古寺-Live_3D_Sanctuary-d4a548?style=for-the-badge)](https://simiao.hicuc.com/)
 [![GitHub Stars](https://img.shields.io/github/stars/aicuc/simiao?style=for-the-badge&logo=github&color=fde6a6)](https://github.com/aicuc/simiao/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/aicuc/simiao?style=for-the-badge&logo=github&color=5ec2e6)](https://github.com/aicuc/simiao/network/members)
 [![CI & Pages](https://img.shields.io/github/actions/workflow/status/aicuc/simiao/deploy-pages.yml?branch=main&style=for-the-badge&label=Build_%26_Pages)](https://github.com/aicuc/simiao/actions/workflows/deploy-pages.yml)
@@ -14,7 +14,7 @@
 **基于 React 19 + TypeScript + Three.js (WebGL) + Web Audio API 打造的 3D 东方古建禅院与数字许愿圣地**  
 *Walk through a procedural 3D courtyard & 5 enterable halls, kneel on prayer cushions, offer 3 sticks of incense, strike the wooden fish & tuned singing bowls, draw bamboo fortune slips, and unbox descending Celestial Future Packs.*
 
-[**👉 立即在线步入 3D 古寺 (Live Demo)**](https://aicuc.github.io/simiao/) · [**🤝 参与开源共建 (Good First Issues)**](https://github.com/aicuc/simiao/issues)
+[**👉 立即在线步入 3D 古寺 (Live Demo)**](https://simiao.hicuc.com/) · [**🤝 参与开源共建 (Good First Issues)**](https://github.com/aicuc/simiao/issues)
 
 </div>
 
@@ -64,14 +64,14 @@ npm run build    # 执行 TypeScript 严格校验与生产环境打包 (dist/)
 
 | 项目 | 领域与核心亮点 | 在线体验 | GitHub 仓库 |
 | :--- | :--- | :---: | :---: |
-| **🏮 云禅古寺 Simiao** | 3D 沉浸式禅境许愿古寺、木鱼颂钵与天降锦囊 | [Live Demo](https://aicuc.github.io/simiao/) | [aicuc/simiao](https://github.com/aicuc/simiao) |
-| **🏺 观穴 GuanXue** | 3D 东方人体十四经脉与骨度分寸取穴图谱 | [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) | [aicuc/3d-acupoint-atlas](https://github.com/aicuc/3d-acupoint-atlas) |
-| **⚡ 观痛 GuanTong** | 3D 肌筋膜激痛点与「哪里痛反查真凶」图谱 | [Live Demo](https://aicuc.github.io/trigger-point-atlas/) | [aicuc/trigger-point-atlas](https://github.com/aicuc/trigger-point-atlas) |
-| **🍵 观草 GuanCao** | 东方节气食养与体质寒热养生茶配伍罗盘 | [Live Demo](https://aicuc.github.io/herbal-tea-compass/) | [aicuc/herbal-tea-compass](https://github.com/aicuc/herbal-tea-compass) |
-| **🏯 观构 GuanGou** | 3D 东方古建斗拱榫卯与屋顶规制爆炸拆解图谱 | [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) | [aicuc/dougong-3d-atlas](https://github.com/aicuc/dougong-3d-atlas) |
-| **🚨 破门 PoMen** | 3D 新能源车断电机械开门与破窗逃生图谱 | [Live Demo](https://aicuc.github.io/ev-escape-atlas/) | [aicuc/ev-escape-atlas](https://github.com/aicuc/ev-escape-atlas) |
-| **🏠 透壁 TouBi** | 3D 房屋隐蔽工程与反味/漏水/串串房排查沙盘 | [Live Demo](https://aicuc.github.io/home-xray-lab/) | [aicuc/home-xray-lab](https://github.com/aicuc/home-xray-lab) |
-| **💊 辨药 BianYao** | 家庭药箱混吃冲突与中成药隐形西药雷达 | [Live Demo](https://aicuc.github.io/otc-conflict-radar/) | [aicuc/otc-conflict-radar](https://github.com/aicuc/otc-conflict-radar) |
+| **🏮 云禅古寺 Simiao** | 3D 沉浸式禅境许愿古寺、木鱼颂钵与天降锦囊 | [Live Demo](https://simiao.hicuc.com/) | [aicuc/simiao](https://github.com/aicuc/simiao) |
+| **🏺 观穴 GuanXue** | 3D 东方人体十四经脉与骨度分寸取穴图谱 | [Live Demo](https://xuewei.hicuc.com/) | [aicuc/3d-acupoint-atlas](https://github.com/aicuc/3d-acupoint-atlas) |
+| **⚡ 观痛 GuanTong** | 3D 肌筋膜激痛点与「哪里痛反查真凶」图谱 | [Live Demo](https://guantong.hicuc.com/) | [aicuc/trigger-point-atlas](https://github.com/aicuc/trigger-point-atlas) |
+| **🍵 观草 GuanCao** | 东方节气食养与体质寒热养生茶配伍罗盘 | [Live Demo](https://guancao.hicuc.com/) | [aicuc/herbal-tea-compass](https://github.com/aicuc/herbal-tea-compass) |
+| **🏯 观构 GuanGou** | 3D 东方古建斗拱榫卯与屋顶规制爆炸拆解图谱 | [Live Demo](https://guangou.hicuc.com/) | [aicuc/dougong-3d-atlas](https://github.com/aicuc/dougong-3d-atlas) |
+| **🚨 破门 PoMen** | 3D 新能源车断电机械开门与破窗逃生图谱 | [Live Demo](https://pomen.hicuc.com/) | [aicuc/ev-escape-atlas](https://github.com/aicuc/ev-escape-atlas) |
+| **🏠 透壁 TouBi** | 3D 房屋隐蔽工程与反味/漏水/串串房排查沙盘 | [Live Demo](https://toubi.hicuc.com/) | [aicuc/home-xray-lab](https://github.com/aicuc/home-xray-lab) |
+| **💊 辨药 BianYao** | 家庭药箱混吃冲突与中成药隐形西药雷达 | [Live Demo](https://bianyao.hicuc.com/) | [aicuc/otc-conflict-radar](https://github.com/aicuc/otc-conflict-radar) |
 
 ---
 
